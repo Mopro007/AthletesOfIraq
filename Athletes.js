@@ -32,7 +32,7 @@ mongoose.connect(process.env.CONNECTION_STRING)
 // This function runs before every protected API call
 const verifyAdmin = async (req, res, next) => {
     try {
-        const admin_id = req.body.admin_id || req.query.admin_id;
+        const admin_id = req.body.admin_id;
 
         if (!admin_id) {
             return res.status(403).json({ 
@@ -68,7 +68,7 @@ app.get('/athletes/test', (req, res) => {
 // 🔒 Secured with verifyAdmin
 app.post('/athletes/create', verifyAdmin, async (req, res) => {
     try {
-        const { ID_number } = req.body;
+        const ID_number = req.body.ID_number;
 
         const exists = await Athlete.findOne({ ID_number });
         if (exists) {
@@ -84,10 +84,9 @@ app.post('/athletes/create', verifyAdmin, async (req, res) => {
     }
 });
 
-// READ - Get All Athletes
+// READ - Retrieve All Athletes
 // 🔒 Secured with verifyAdmin
-// NOTE: For GET requests, send admin_id as a query param: /athletes/all?admin_id=YOUR_ID
-app.get('/athletes/all', verifyAdmin, async (req, res) => {
+app.post('/athletes/all', verifyAdmin, async (req, res) => {
     try {
         const athletes = await Athlete.find().sort({ createdAt: -1 });
         
@@ -104,7 +103,7 @@ app.get('/athletes/all', verifyAdmin, async (req, res) => {
 // 🔒 Secured with verifyAdmin
 app.put('/athletes/update', verifyAdmin, async (req, res) => {
     try {
-        const { ID_number } = req.body;
+        const ID_number = req.body.ID_number;
 
         if (!ID_number) {
             return res.status(400).json({ error: 'ID_number is required in the body' });
@@ -127,7 +126,7 @@ app.put('/athletes/update', verifyAdmin, async (req, res) => {
 // 🔒 Secured with verifyAdmin
 app.delete('/athletes/delete', verifyAdmin, async (req, res) => {
     try {
-        const { ID_number } = req.body;
+        const ID_number = req.body.ID_number;
 
         if (!ID_number) {
             return res.status(400).json({ error: 'ID_number is required in the body' });
