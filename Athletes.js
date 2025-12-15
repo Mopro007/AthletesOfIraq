@@ -2,17 +2,16 @@ import express from 'express';
 import mongoose from 'mongoose';
 import cors from 'cors';
 import { config } from 'dotenv';
-import Athlete from './models/athlete.model.js'; 
+import Athlete from './models/Client.js'; 
+import Admin from './models/Admin.js'; 
 
 config();
 const app = express();
 
 // --- 1. CONFIGURATION ---
-
-// [Requirement 1] Allow all sources (wildcard '*')
 const corsOptions = {
-    origin: ['http://localhost:3000', 'https://your-frontend-domain.com', '*'], // Allow all origins
-    credentials: true, // Note: some browsers may reject credentials with origin '*'
+    origin: ['http://localhost:3000', 'https://your-frontend-domain.com', '*'], 
+    credentials: true, 
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization']
 };
@@ -29,18 +28,49 @@ mongoose.connect(process.env.CONNECTION_STRING)
     process.exit(1);
 });
 
-// --- 3. ROUTES ---
+// --- 3. SECURITY MIDDLEWARE ---
+// This function runs before every protected API call
+const verifyAdmin = async (req, res, next) => {
+    try {
+        const admin_id = req.body.admin_id || req.query.admin_id;
 
-// TEST ENDPOINT
+        if (!admin_id) {
+            return res.status(403).json({ 
+                error: 'Access Denied', 
+                message: 'admin_id is required to perform this action.' 
+            });
+        }
+
+        const adminExists = await Admin.findById(admin_id);
+        
+        if (!adminExists) {
+            return res.status(401).json({ 
+                error: 'Unauthorized', 
+                message: 'Invalid Admin ID. You do not have permission.' 
+            });
+        }
+
+        // Admin is valid, proceed to the actual controller
+        next(); 
+    } catch (error) {
+        res.status(500).json({ error: 'Authorization check failed', details: error.message });
+    }
+};
+
+// --- 4. ROUTES ---
+
+// TEST ENDPOINT (Public)
 app.get('/athletes/test', (req, res) => {
     res.json({ message: 'Athletes Registry Service is online' });
 });
 
 // CREATE - Register a new Athlete
-app.post('/athletes/create', async (req, res) => {
+// 🔒 Secured with verifyAdmin
+app.post('/athletes/create', verifyAdmin, async (req, res) => {
     try {
-        // Primary check: ID_number must be unique
-        const exists = await Athlete.findOne({ ID_number: req.body.ID_number });
+        const { ID_number } = req.body;
+
+        const exists = await Athlete.findOne({ ID_number });
         if (exists) {
             return res.status(409).json({ error: 'Athlete with this ID Number already exists' });
         }
@@ -50,16 +80,14 @@ app.post('/athletes/create', async (req, res) => {
         
         res.status(201).json(savedAthlete);
     } catch (error) {
-        res.status(400).json({ 
-            error: 'Failed to register athlete', 
-            details: error.message 
-        });
+        res.status(400).json({ error: 'Failed to register athlete', details: error.message });
     }
 });
 
 // READ - Get All Athletes
-// Returns all players, no filtering on backend
-app.get('/athletes/all', async (req, res) => {
+// 🔒 Secured with verifyAdmin
+// NOTE: For GET requests, send admin_id as a query param: /athletes/all?admin_id=YOUR_ID
+app.get('/athletes/all', verifyAdmin, async (req, res) => {
     try {
         const athletes = await Athlete.find().sort({ createdAt: -1 });
         
@@ -73,15 +101,14 @@ app.get('/athletes/all', async (req, res) => {
 });
 
 // UPDATE - Modify Athlete
-// Uses ID_number from body. Updates everything
-app.put('/athletes/update', async (req, res) => {
+// 🔒 Secured with verifyAdmin
+app.put('/athletes/update', verifyAdmin, async (req, res) => {
     try {
         const { ID_number } = req.body;
 
         if (!ID_number) {
-            return res.status(400).json({ error: 'ID_number is required in the body to identify the athlete' });
+            return res.status(400).json({ error: 'ID_number is required in the body' });
         }
-
 
         const updated = await Athlete.findOneAndUpdate(
             { ID_number: ID_number }, 
@@ -97,13 +124,13 @@ app.put('/athletes/update', async (req, res) => {
 });
 
 // DELETE - Remove Athlete
-// Uses ID_number from body
-app.delete('/athletes/delete', async (req, res) => {
+// 🔒 Secured with verifyAdmin
+app.delete('/athletes/delete', verifyAdmin, async (req, res) => {
     try {
         const { ID_number } = req.body;
 
         if (!ID_number) {
-            return res.status(400).json({ error: 'ID_number is required in the body to delete' });
+            return res.status(400).json({ error: 'ID_number is required in the body' });
         }
 
         const deleted = await Athlete.findOneAndDelete({ ID_number: ID_number });
