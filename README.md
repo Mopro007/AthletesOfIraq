@@ -1,7 +1,5 @@
 # AthletesOfIraq
 
-Here is the complete `README.md` file content. You can copy the code block below and paste it directly into your file.
-
 ````markdown
 # 🏅 Athletes Registry System (MERN)
 
