@@ -31,7 +31,6 @@ Create a `.env` file in the root directory containing your MongoDB connection st
 
 ```env
 CONNECTION_STRING=mongodb+srv://<your_username>:<your_password>@cluster.mongodb.net/your_db_name
-ATHLETES_PORT=3003
 ````
 
 ### 2\. Installation
