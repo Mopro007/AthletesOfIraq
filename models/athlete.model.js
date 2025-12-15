@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 
-const ClientSchema = new mongoose.Schema({
+const AthleteSchema = new mongoose.Schema({
     profile_picture: { 
         type: String,
         trim: true
@@ -74,6 +74,6 @@ const ClientSchema = new mongoose.Schema({
     timestamps: true
 });
 
-const Client = mongoose.model('Client', ClientSchema);
+const Athlete = mongoose.model('Athlete', AthleteSchema);
 
-export default Client;
+export default Athlete;
