@@ -2,7 +2,7 @@ import express from 'express';
 import mongoose from 'mongoose';
 import cors from 'cors';
 import { config } from 'dotenv';
-import Athlete from './models/Client.js'; 
+import Athlete from './models/athlete.model.js'; 
 
 config();
 const app = express();
@@ -82,7 +82,7 @@ app.put('/athletes/update', async (req, res) => {
             return res.status(400).json({ error: 'ID_number is required in the body to identify the athlete' });
         }
 
-        // We use findOneAndUpdate with the custom ID_number field
+
         const updated = await Athlete.findOneAndUpdate(
             { ID_number: ID_number }, 
             req.body, 
