@@ -2,8 +2,8 @@ import express from 'express';
 import mongoose from 'mongoose';
 import cors from 'cors';
 import { config } from 'dotenv';
-import Athlete from './models/Client.js'; 
-import Admin from './models/Admin.js'; 
+import Athlete from './models/athlete.model.js'; 
+import Admin from './models/admin.model.js'; 
 
 config();
 const app = express();
