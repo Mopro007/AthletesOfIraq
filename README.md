@@ -12,8 +12,8 @@ Built with **Express.js** and **MongoDB**, featuring strict Admin verification m
 ## 📂 System Architecture
 
 The backend consists of two main services:
-1.  **Admin Service (Port 3001):** Handles Admin authentication and profile updates.
-2.  **Athletes Service (Port 3003):** Handles CRUD operations for athletes, secured by Admin ID validation.
+1.  **Admin Service :** Handles Admin authentication and profile updates.
+2.  **Athletes Service :** Handles CRUD operations for athletes, secured by Admin ID validation.
 
 ---
 
