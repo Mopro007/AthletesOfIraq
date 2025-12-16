@@ -32,6 +32,23 @@ app.get('/test', (req, res) => {
     res.send(`Admins service is running`);
 });
 
+// SIGNUP - Register Admin
+app.post('/Admins/signup', async (req, res) => {
+    //print request body
+    console.log('Signup request body:', req.body);
+    try {
+        const existingAdmin = await Admin.findOne({ email: req.body.email });
+        if (existingAdmin) {
+            return res.status(400).json({ error: 'Admin with this email already exists' });
+        }
+        const newAdmin = new Admin(req.body);
+        const savedAdmin = await newAdmin.save();
+        res.status(201).json(savedAdmin);
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+});
+
 // SIGNIN - Authenticate Admin
 app.post('/Admins/signin', async (req, res) => {
     //print request body
