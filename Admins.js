@@ -54,7 +54,7 @@ app.post('/Admins/signin', async (req, res) => {
     //print request body
     console.log('Signin request body:', req.body);
     try {
-        const Admin = await Admin.findOne({
+        const existingAdmin = await Admin.findOne({
             name: req.body.name, 
             email: req.body.email,
             password: req.body.password,
@@ -62,11 +62,11 @@ app.post('/Admins/signin', async (req, res) => {
             ID_number: req.body.ID_number
         });
 
-        if (!Admin) {
+        if (!existingAdmin) {
             return res.status(401).json({ error: `no user found with the provided credentials, please check your details` });
         }
 
-        res.json(Admin);
+        res.json(existingAdmin);
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
