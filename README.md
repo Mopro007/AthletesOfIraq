@@ -1,7 +1,5 @@
 # AthletesOfIraq
 
-Here is the complete `README.md` file content. You can copy the code block below and paste it directly into your file.
-
 ````markdown
 # 🏅 Athletes Registry System (MERN)
 
@@ -12,8 +10,8 @@ Built with **Express.js** and **MongoDB**, featuring strict Admin verification m
 ## 📂 System Architecture
 
 The backend consists of two main services:
-1.  **Admin Service (Port 3001):** Handles Admin authentication and profile updates.
-2.  **Athletes Service (Port 3003):** Handles CRUD operations for athletes, secured by Admin ID validation.
+1.  **Admin Service :** Handles Admin authentication and profile updates.
+2.  **Athletes Service :** Handles CRUD operations for athletes, secured by Admin ID validation.
 
 ---
 
@@ -33,7 +31,6 @@ Create a `.env` file in the root directory containing your MongoDB connection st
 
 ```env
 CONNECTION_STRING=mongodb+srv://<your_username>:<your_password>@cluster.mongodb.net/your_db_name
-ATHLETES_PORT=3003
 ````
 
 ### 2\. Installation
