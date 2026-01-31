@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 
 const AthleteSchema = new mongoose.Schema({
-    profile_picture: { 
+    profile_image_url: { 
         type: String,
         trim: true
     },
