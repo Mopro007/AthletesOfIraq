@@ -2,16 +2,16 @@ import express from 'express';
 import mongoose from 'mongoose';
 import cors from 'cors';
 import { config } from 'dotenv';
-import Athlete from './models/athlete.model.js'; 
-import Admin from './models/admin.model.js'; 
+import Athlete from './models/athlete.model.js';
+import Admin from './models/admin.model.js';
 
 config();
 const app = express();
 
 // --- 1. CONFIGURATION ---
 const corsOptions = {
-    origin: ['http://localhost:3000', 'https://your-frontend-domain.com', '*'], 
-    credentials: true, 
+    origin: ['http://localhost:3000', 'https://athletesofiraq-frontend.onrender.com'],
+    credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization']
 };
@@ -22,11 +22,11 @@ app.use(express.urlencoded({ extended: true }));
 
 // --- 2. DB CONNECTION ---
 mongoose.connect(process.env.CONNECTION_STRING)
-.then(() => console.log('✅ Athletes DB connected'))
-.catch(err => {
-    console.error('❌ DB connection error:', err);
-    process.exit(1);
-});
+    .then(() => console.log('✅ Athletes DB connected'))
+    .catch(err => {
+        console.error('❌ DB connection error:', err);
+        process.exit(1);
+    });
 
 // --- 3. SECURITY MIDDLEWARE ---
 // This function runs before every protected API call
@@ -35,23 +35,23 @@ const verifyAdmin = async (req, res, next) => {
         const admin_id = req.body.admin_id;
 
         if (!admin_id) {
-            return res.status(403).json({ 
-                error: 'Access Denied', 
-                message: 'admin_id is required to perform this action.' 
+            return res.status(403).json({
+                error: 'Access Denied',
+                message: 'admin_id is required to perform this action.'
             });
         }
 
         const adminExists = await Admin.findById(admin_id);
-        
+
         if (!adminExists) {
-            return res.status(401).json({ 
-                error: 'Unauthorized', 
-                message: 'Invalid Admin ID. You do not have permission.' 
+            return res.status(401).json({
+                error: 'Unauthorized',
+                message: 'Invalid Admin ID. You do not have permission.'
             });
         }
 
         // Admin is valid, proceed to the actual controller
-        next(); 
+        next();
     } catch (error) {
         res.status(500).json({ error: 'Authorization check failed', details: error.message });
     }
@@ -77,7 +77,7 @@ app.post('/athletes/create', verifyAdmin, async (req, res) => {
 
         const newAthlete = new Athlete(req.body);
         const savedAthlete = await newAthlete.save();
-        
+
         res.status(201).json(savedAthlete);
     } catch (error) {
         res.status(400).json({ error: 'Failed to register athlete', details: error.message });
@@ -89,7 +89,7 @@ app.post('/athletes/create', verifyAdmin, async (req, res) => {
 app.post('/athletes/all', verifyAdmin, async (req, res) => {
     try {
         const athletes = await Athlete.find().sort({ createdAt: -1 });
-        
+
         res.json({
             count: athletes.length,
             data: athletes
@@ -110,8 +110,8 @@ app.put('/athletes/update', verifyAdmin, async (req, res) => {
         }
 
         const updated = await Athlete.findOneAndUpdate(
-            { ID_number: ID_number }, 
-            req.body, 
+            { ID_number: ID_number },
+            req.body,
             { new: true, runValidators: true }
         );
 
@@ -133,7 +133,7 @@ app.delete('/athletes/delete', verifyAdmin, async (req, res) => {
         }
 
         const deleted = await Athlete.findOneAndDelete({ ID_number: ID_number });
-        
+
         if (!deleted) return res.status(404).json({ error: 'Athlete not found' });
         res.json({ message: 'Athlete deleted successfully' });
     } catch (error) {

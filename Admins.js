@@ -9,7 +9,7 @@ const app = express();
 
 // CORS configuration to allow requests from frontend
 const corsOptions = {
-  origin: ['http://localhost:3000', 'https://athletesofiraq-frontend.onrender.com', '*'], // Add frontend URLs
+  origin: ['http://localhost:3000', 'https://athletesofiraq-frontend.onrender.com'], // Add frontend URLs
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
